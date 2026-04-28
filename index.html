@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>杭电寻宝记 - 70周年校庆</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif}
+html,body{min-height:100vh;min-width:1100px;overflow-x:auto;overflow-y:auto;background:#d4cbb8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0;}
+#tb{width:1040px;height:52px;background:#fff;border-radius:0 0 14px 14px;box-shadow:0 3px 14px rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:space-between;padding:0 22px;flex-shrink:0;font-size:13px;margin-bottom:6px}
+#tb .l{font-size:21px;font-weight:800;color:#5a7a52;letter-spacing:1px}
+#tb .r{display:flex;gap:18px;align-items:center}
+#tb input{width:210px;height:32px;border:2px solid #d4c9a0;border-radius:16px;padding:0 14px;font-size:13px;outline:none;background:#faf8f2}
+#tb .btn{height:34px;border:none;border-radius:17px;padding:0 20px;font-size:13px;font-weight:700;cursor:pointer;background:#e8d780;color:#4a4036;transition:all .2s;white-space:nowrap}
+#tb .btn:hover{background:#d4b85a;transform:translateY(-1px)}
+#tb .stat{color:#4a4036;font-size:13px;white-space:nowrap}
+#mp{width:1040px;height:620px;background:#b8d4a8;position:relative;border:3px solid #6b8f5e;border-radius:14px;overflow:hidden;box-shadow:0 10px 32px rgba(0,0,0,0.18);flex-shrink:0}
+#mapCanvas{position:absolute;top:0;left:0;z-index:1}
+#fountainCanvas{position:absolute;top:0;left:0;z-index:2;pointer-events:none}
+.bld{position:absolute;background:#f0e6c0;border:2px solid #8a7a5a;border-radius:10px;z-index:5;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#4a4036;text-align:center;padding:2px;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
+.bld:hover{box-shadow:0 0 14px #e8d780;z-index:6;transform:scale(1.03)}
+.bld .x{font-size:10px;opacity:.85;color:#6b5a40}
+.gate{position:absolute;background:#c9b896;border:2px solid #7a6a4a;border-radius:8px;z-index:5;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#4a4036;cursor:pointer}
+.plaza{position:absolute;background:#d8d8a8;border:2px dashed #7a8a5a;border-radius:12px;z-index:4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#5a6a3a;cursor:pointer}
+.sport{position:absolute;background:#a8c98a;border:2px solid #5a8a3a;border-radius:10px;z-index:4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#3a5a2a;cursor:pointer}
+.sportR{position:absolute;background:#a8c98a;border:2px solid #5a8a3a;border-radius:50%;z-index:4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#3a5a2a;cursor:pointer}
+.lk{position:absolute;background:#7bb3c8;border-radius:50% 50% 45% 45%;z-index:3;box-shadow:inset 0 3px 10px rgba(0,0,0,0.15),0 2px 8px rgba(0,0,0,0.1);cursor:pointer}
+.lk::after{content:'🌙 月雅湖';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;font-weight:700;color:#2d5a6b;pointer-events:none;text-shadow:0 1px 2px rgba(255,255,255,0.5)}
+#pl{position:absolute;width:24px;height:34px;z-index:15;transition:none;pointer-events:none}
+#pl .h{width:20px;height:20px;background:#e8a840;border:2px solid #4a4036;border-radius:50%;margin:0 auto}
+#pl .b{width:24px;height:16px;background:#5a7a52;border-radius:4px 4px 8px 8px;margin-top:-2px}
+#pl.sped .h{box-shadow:0 0 10px #e8d780,0 0 20px #e8d780}
+.ft{position:absolute;width:8px;height:12px;background:rgba(90,122,82,0.3);border-radius:50%;z-index:7;animation:ff 2.5s linear forwards;pointer-events:none}
+@keyframes ff{0%{opacity:.6}100%{opacity:0;transform:scale(0.3)}}
+.gm{position:absolute;font-size:22px;z-index:8;animation:gg 2.2s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.2))}
+@keyframes gg{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px) scale(1.12)}}
+.ftb{position:fixed;bottom:10px;left:50%;transform:translateX(-50%) translateY(520px);background:#fff;border-radius:20px;padding:24px 32px;box-shadow:0 14px 40px rgba(0,0,0,0.18);z-index:1500;text-align:center;min-width:320px;transition:transform .5s cubic-bezier(.16,1,.3,1);opacity:0;visibility:hidden}
+.ftb.a{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+.ftb .t{font-weight:800;color:#5a7a52;font-size:18px;margin-bottom:6px}
+#fb{width:100px;height:100px;border-radius:50%;border:4px solid #7bb3c8;background:linear-gradient(135deg,#5a7a52,#a8d4a8);color:#fff;font-size:42px;cursor:pointer;margin:10px auto;display:flex;align-items:center;justify-content:center;transition:transform .1s}
+#fb:active{transform:scale(0.82)}
+#ff{width:100%;height:10px;background:#e0d8c0;border-radius:5px;margin-top:10px;overflow:hidden}
+#ff div{height:100%;width:0%;background:linear-gradient(90deg,#7bb3c8,#5a7a52);border-radius:5px;transition:width .3s}
+.shopb{position:fixed;bottom:10px;left:50%;transform:translateX(-50%) translateY(520px);background:#fff;border-radius:20px;padding:24px 32px;box-shadow:0 14px 40px rgba(0,0,0,0.18);z-index:1500;text-align:center;min-width:300px;transition:transform .5s cubic-bezier(.16,1,.3,1);opacity:0;visibility:hidden}
+.shopb.a{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+.shopb .t{font-weight:800;color:#5a7a52;font-size:18px;margin-bottom:6px}
+.shopbtn{padding:12px 28px;border:none;border-radius:16px;background:#5a7a52;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin:6px;transition:all .2s}
+.shopbtn:hover{background:#e8d780;color:#4a4036;transform:scale(1.05)}
+.md{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.88);background:#fff;border-radius:18px;padding:36px;z-index:1001;max-width:550px;width:92%;display:none;border:3px solid #e8d780;opacity:0;box-shadow:0 10px 32px rgba(0,0,0,0.18)}
+.md.a{display:block;animation:mm .35s ease-out forwards}
+@keyframes mm{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.md .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.md .tt{font-size:22px;font-weight:800;color:#5a7a52}
+.md .x{width:36px;height:36px;border-radius:50%;background:#e8d780;border:none;color:#4a4036;font-weight:700;cursor:pointer;font-size:18px}
+.md .c{font-size:15px;line-height:1.9;color:#4a4036}
+.vo{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.28);z-index:1000;display:none}
+.vo.a{display:block}
+#sb{width:1040px;padding:10px 24px;background:#f0f5e0;border-radius:14px 14px 0 0;font-size:13px;color:#4a4036;display:flex;justify-content:space-between;align-items:center;box-shadow:0 -3px 10px rgba(0,0,0,0.08);flex-shrink:0;margin-top:6px}
+#sb .sec{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+#sb .sl{font-size:11px;color:#7a8a6a}
+#sb .sv{font-size:16px;font-weight:800;color:#5a7a52}
+#ts{position:fixed;top:65px;left:50%;transform:translateX(-50%) translateY(-80px);background:#fff;padding:10px 22px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,0.12);font-size:13px;color:#5a7a52;font-weight:700;z-index:2000;transition:transform .5s ease}
+#ts.a{transform:translateX(-50%) translateY(0)}
+.wb{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(145deg,#f5f2ec,#c8e4c0,#d8cc9e);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3000;transition:opacity .8s,visibility .8s}
+.wb.h{opacity:0;visibility:hidden;pointer-events:none;}
+.wb .wt{font-size:48px;font-weight:900;color:#5a7a52;letter-spacing:3px;margin-bottom:12px;text-align:center;}
+.wb .ws{font-size:20px;color:#4a4036;margin-bottom:14px;text-align:center;}
+.wb .wc{font-size:16px;font-weight:700;color:#c45c3e;background:rgba(255,255,255,.82);padding:14px 32px;border-radius:16px;text-align:center;line-height:1.8;margin:10px 0;box-shadow:0 4px 12px rgba(0,0,0,0.08);max-width:600px;}
+.wb button{margin-top:28px;padding:16px 48px;font-size:18px;border:none;border-radius:28px;background:#5a7a52;color:#fff;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.15);transition:all .3s}
+.wb button:hover{background:#e8d780;color:#4a4036;transform:translateY(-2px)}
+.wb button:active{transform:scale(0.95);}
+.ulk{padding:8px 0}
+.ulk .li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e8f0e0;font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- ===== 欢迎界面 ===== -->
+<div class="wb" id="ws">
+  <div class="wt">🏫 杭州电子科技大学新生寻宝记</div>
+  <div class="ws">祝杭州电子科技大学70周年生日快乐！！！</div>
+  <div class="wc">欢迎来到杭电！HDU万岁！🎂<br>探索校园每一个角落，发现惊喜<br>沿着道路行走，走进建筑发现彩蛋<br>祝你寻宝愉快～</div>
+  <button onclick="startGame()">🚀 开始探索</button>
+</div>
+
+<!-- ===== 工具栏 ===== -->
+<div id="tb">
+  <div class="l">杭电新生寻宝记</div>
+  <div class="r">
+    <input type="text" id="si" placeholder="搜索地点..." autocomplete="off">
+    <button class="btn" onclick="hs()">前往</button>
+    <button class="btn" onclick="om('tm')">寻宝任务</button>
+    <button class="btn" onclick="om('am')">成就图鉴</button>
+  </div>
+  <div class="stat">👣 <b id="sc">0</b> &nbsp; 💎 <b id="gc">0</b>/12</div>
+</div>
+
+<!-- ===== 地图 ===== -->
+<div id="mp">
+  <canvas id="mapCanvas" width="1040" height="620"></canvas>
+  <canvas id="fountainCanvas" width="1040" height="620"></canvas>
+
+  <!-- 最西侧列 -->
+  <div class="sportR" style="top:20px;left:15px;width:125px;height:115px;font-size:14px" onclick="sb('gym',this)">🏸 体育馆<br>乒乓球馆</div>
+  <div class="sport" style="top:150px;left:15px;width:65px;height:110px;font-size:13px" onclick="sb('field',this)">⚽ 足球场</div>
+  <div class="sport" style="top:175px;left:85px;width:55px;height:80px;font-size:11px" onclick="sb('gymField',this)">🏟 风雨<br>操场</div>
+  <div class="sport" style="top:280px;left:15px;width:130px;height:100px;font-size:13px" onclick="sb('basketW',this)">🏀 西篮球场</div>
+  <div class="sport" style="top:395px;left:15px;width:60px;height:55px;font-size:11px" onclick="sb('tennis',this)">🎾 网球场</div>
+  <div class="sport" style="top:395px;left:80px;width:55px;height:55px;font-size:11px" onclick="sb('volley',this)">🏐 排球场</div>
+  <div class="sport" style="top:470px;left:15px;width:70px;height:50px;font-size:11px;color:#4a6a3a;background:#98b97a" onclick="sb('garden',this)">🌿 休读园</div>
+
+  <!-- 西中列 -->
+  <div class="bld" style="top:35px;left:270px;width:110px;height:60px;font-size:13px" onclick="sb('t8',this)">8教<br><span class="x">信远楼</span></div>
+  <div class="bld" style="top:145px;left:270px;width:110px;height:65px;font-size:13px" onclick="sb('t6',this)">6教<br><span class="x">信诚楼</span></div>
+  <div class="bld" style="top:260px;left:270px;width:110px;height:65px;font-size:13px" onclick="sb('t4',this)">4教<br><span class="x">信智楼</span></div>
+  <div class="bld" style="top:375px;left:270px;width:110px;height:65px;font-size:13px" onclick="sb('t2',this)">2教<br><span class="x">信义楼</span></div>
+  <div class="bld" style="top:475px;left:270px;width:120px;height:65px;background:#d8c8a8;border-color:#6a5a3a;font-size:13px" onclick="sb('admin',this)">🏛 行政楼</div>
+
+  <!-- 中列 -->
+  <div class="bld" style="top:35px;left:410px;width:140px;height:65px;background:#e8d0a0;border-color:#7a6a4a;font-size:15px" onclick="sb('lib',this)">📚 图书馆</div>
+  <div class="plaza" style="top:260px;left:415px;width:120px;height:65px;font-size:13px" onclick="sb('plazaWD',this)">🏛 问鼎广场</div>
+
+  <!-- 东中列 -->
+  <div class="bld" style="top:25px;left:590px;width:85px;height:45px;font-size:11px" onclick="sb('hospital',this)">🏥 校医院<br>综合楼</div>
+  <div class="bld" style="top:145px;left:590px;width:110px;height:65px;font-size:13px" onclick="sb('t7',this)">7教<br><span class="x">信博楼</span></div>
+  <div class="bld" style="top:260px;left:590px;width:110px;height:65px;font-size:13px" onclick="sb('t3',this)">3教<br><span class="x">信礼楼</span></div>
+  <div class="bld" style="top:375px;left:590px;width:110px;height:65px;font-size:13px" onclick="sb('t1',this)">1教<br><span class="x">信仁楼</span></div>
+
+  <!-- 东列 -->
+  <div class="bld" style="top:30px;left:720px;width:100px;height:60px;background:#d8c8e0;border-color:#6a5a7a;font-size:13px" onclick="sb('studentCenter',this)">🎭 学生活动<br>中心</div>
+  <div class="plaza" style="top:110px;left:720px;width:100px;height:55px;font-size:13px" onclick="sb('plaza54',this)">🚩 五四广场</div>
+  <div class="bld" style="top:185px;left:720px;width:100px;height:55px;font-size:13px" onclick="sb('t12',this)">12教<br><span class="x">守正楼</span></div>
+  <div class="bld" style="top:275px;left:720px;width:100px;height:55px;font-size:13px" onclick="sb('t10',this)">10教<br><span class="x">笃学楼</span></div>
+  <div class="bld" style="top:480px;left:720px;width:105px;height:65px;background:#d0c8b8;border-color:#6a5a4a;font-size:13px" onclick="sb('sciMuseum',this)">🔬 科技馆</div>
+
+  <!-- 最东列 -->
+  <div class="sport" style="top:40px;left:840px;width:65px;height:65px;font-size:11px" onclick="sb('basketE',this)">🏀 东篮球<br>球场</div>
+  <div class="bld" style="top:185px;left:840px;width:95px;height:55px;font-size:13px" onclick="sb('t11',this)">11教<br><span class="x">求新楼</span></div>
+  <div class="bld" style="top:275px;left:840px;width:95px;height:55px;font-size:13px" onclick="sb('t9',this)">9教<br><span class="x">力行楼</span></div>
+  <div class="sportR" style="top:25px;left:940px;width:80px;height:170px;font-size:14px" onclick="sb('fieldE',this)">🏃 东操场</div>
+  <div class="bld" style="top:460px;left:940px;width:80px;height:100px;background:#d0c8b8;border-color:#6a5a4a;font-size:13px" onclick="sb('intlCenter',this)">🌍 国际交流<br>中心</div>
+
+  <!-- 校门 -->
+  <div class="gate" style="top:8px;left:190px;width:75px;height:24px;font-size:12px" onclick="sb('gateN2',this)">北二门</div>
+  <div class="gate" style="top:8px;left:625px;width:75px;height:24px;font-size:12px" onclick="sb('gateN1',this)">北一门</div>
+  <div class="gate" style="top:585px;left:420px;width:130px;height:40px;font-size:14px;border-width:3px" onclick="sb('gate',this)">🏛 南大门</div>
+  <div class="gate" style="top:200px;left:990px;width:30px;height:90px;font-size:10px" onclick="sb('gateE',this)">东门</div>
+  <div class="gate" style="top:585px;left:940px;width:80px;height:35px;font-size:11px" onclick="sb('gateSE',this)">东南门</div>
+
+  <!-- 月雅湖 -->
+  <div class="lk" style="top:460px;left:470px;width:170px;height:70px" onclick="sb('lake',this)"></div>
+
+  <!-- 角色（初始在南大门前的道路上） -->
+  <div id="pl" style="left:438px;top:545px"><div class="h"></div><div class="b"></div></div>
+</div>
+
+<!-- ===== 面板 ===== -->
+<div class="ftb" id="fp">
+  <div class="t">🚴 月雅湖动感单车</div>
+  <div style="font-size:13px;color:#4a4036;margin-bottom:8px">疯狂点击骑行，为月雅湖喷泉充能！<br>骑得越快，喷泉越高！</div>
+  <div id="fb" onclick="pb()">🚴</div>
+  <div style="font-size:12px;color:#4a4036">喷泉能量</div>
+  <div id="ff"><div></div></div>
+  <button class="btn" style="margin-top:12px;padding:10px 24px" onclick="cb()">离开湖边</button>
+</div>
+<div class="shopb" id="sp">
+  <div class="t">🥤 风雨操场小卖部</div>
+  <div style="font-size:13px;color:#4a4036;margin-bottom:12px">你发现了隐藏在风雨操场和西篮球场之间的小卖部！<br>这里可以买到冰可乐～</div>
+  <button class="shopbtn" onclick="buyCola()">🥤 购买冰可乐（3元）</button>
+  <div id="smsg" style="margin-top:8px;font-size:12px;color:#5a7a52;min-height:18px"></div>
+  <button class="btn" style="margin-top:10px;padding:8px 20px;font-size:12px" onclick="closesShop()">离开</button>
+</div>
+
+<!-- ===== 弹窗 ===== -->
+<div class="vo" id="v1"></div><div class="vo" id="v2"></div><div class="vo" id="v3"></div><div class="vo" id="v4"></div><div class="vo" id="v5"></div><div class="vo" id="v6"></div><div class="vo" id="v7"></div>
+<div class="md" id="bm"><div class="h"><div class="tt" id="bt"></div><button class="x" onclick="cm('bm')">×</button></div><div class="c" id="bc"></div></div>
+<div class="md" id="cm"><div class="h"><div class="tt">☕ 咖啡房彩蛋</div><button class="x" onclick="cm('cm')">×</button></div><div class="c">你闻到了浓郁的咖啡香气 ...……<br>📍 在<strong>2号教学楼（信义楼）</strong>附近发现一个咖啡自习室！里面有瑞幸咖啡！<br>还有超大落地玻璃窗，晴天阳光暖暖的。<br>据说每天早八这里会刷新很多人哦哈哈哈～<br><br><span style="color:#c45c3e">💡 提示：不要大半夜喝咖啡哦，小心睡不着早八迟到！</span></div></div>
+
+<!-- 修复后的四教彩蛋弹窗 -->
+<div class="md" id="t4m">
+  <div class="h">
+    <div class="tt">🏢 四教 信智楼彩蛋</div>
+    <button class="x" onclick="cm('t4m')">×</button>
+  </div>
+  <div class="c">
+    欢迎来到四教！这里是<strong>杭电机房重地</strong>。<br><br>
+    C语言、数据结构、算法实验...<br>
+    学妹学弟，希望你不要跟学长一样2个小时的上机测试1个半小时写完的原因是真的不会做了……编程题真的“编”都“编”不出来<br><br>
+    🌸 楼前<strong>有两个大花坛哦</strong>，时令鲜花正竞相绽放！<br><br>
+    <div style="padding:12px;background:#e8f0e0;border-radius:12px;font-size:13px">
+      💻 <strong>💡上机课贴士：</strong><br>
+      机房空调很给力，夏天记得带外套～<br>
+      机房电脑配置不错，跑代码嗖嗖的
+    </div>
+  </div>
+</div>
+
+<div class="md" id="cl"><div class="h"><div class="tt">📅 2026校历</div><button class="x" onclick="cm('cl')">×</button></div><div class="c"><div style="font-size:14px;line-height:2.2">
+🎒 <strong>3月4日</strong> 学生报到<br>📖 <strong>3月5日</strong> 正式上课<br>🌿 <strong>4月5日</strong> 清明节<br>🛠️ <strong>5月1日</strong> 劳动节<br>🎓 <strong>6月10-20日</strong> 毕业教育<br>🍙 <strong>6月19日</strong> 端午节<br>📝 <strong>6月25日</strong> 考试周开始<br>🏖️ <strong>7月6日</strong> 暑假开始<br><br>
+<div style="background:#f0f5e8;padding:10px;border-radius:10px">📌 <strong>考试周安排提醒</strong><br>6月25日-7月5日为全校统一考试周<br>请同学们提前复习，合理安排时间！</div>
+</div></div></div>
+<div class="md" id="tm"><div class="h"><div class="tt">🗺️ 寻宝任务</div><button class="x" onclick="cm('tm')">×</button></div><div class="c"><div id="tl"></div></div></div>
+<div class="md" id="am"><div class="h"><div class="tt">🏆 成就图鉴</div><button class="x" onclick="cm('am')">×</button></div><div class="c" id="al"></div></div>
+<div class="md" id="um"><div class="h"><div class="tt">🏛 已解锁建筑</div><button class="x" onclick="cm('um')">×</button></div><div class="c"><div class="ulk" id="ubl"></div></div></div>
+<div class="md" id="ue"><div class="h"><div class="tt">🎁 已解锁彩蛋</div><button class="x" onclick="cm('ue')">×</button></div><div class="c"><div class="ulk" id="uel"></div></div></div>
+
+<!-- ===== 底部状态栏 ===== -->
+<div id="sb">
+  <div class="sec"><span class="sl">当前位置</span><span class="sv" id="spos">南大门</span></div>
+  <div class="sec" onclick="om('um')"><span class="sl">已解锁建筑</span><span class="sv"><span id="ubc">0</span>/20</span></div>
+  <div class="sec" onclick="om('ue')"><span class="sl">已解锁彩蛋</span><span class="sv"><span id="uec">0</span>/5</span></div>
+  <div class="sec"><span class="sl">移动步数</span><span class="sv"><span id="sdis">0</span></span></div>
+</div>
+<div id="ts"><span>💡</span> <span id="tx">提示</span></div>
+
+<script>
+const W=1040,H=620;
+const pl=document.getElementById('pl');
+const canvas=document.getElementById('mapCanvas');
+const ctx=canvas.getContext('2d');
+const fCanvas=document.getElementById('fountainCanvas');
+const fCtx=fCanvas.getContext('2d');
+
+const G={
+  px:438,py:545,speed:2,steps:0,
+  visited:new Set(),gems:new Set(),auto:false,path:[],pi:0,
+  nearLake:false,nearShop:false,nearBuilding:null,fountain:0,lakeCooldown:false,
+  sped:false,shopBought:false,
+  ach:{firstStep:false,explore5:false,lake:false,gem6:false,cafe:false,cal:false,t4:false,allGem:false,marathon:false,photo:false,shop:false},
+  unlockedEggs:new Set(),unlockedBuildings:new Set()
+};
+
+const roadPaths=[
+  [[485,600],[485,540],[485,490],[485,440],[485,390],[485,340],[485,290],[485,220],[485,170],[485,130],[485,70]],
+  [[325,600],[325,540],[325,490],[325,440],[325,390],[325,340],[325,290],[325,220],[325,170],[325,130],[325,70]],
+  [[770,600],[770,540],[770,490],[770,440],[770,390],[770,340],[770,290],[770,220],[770,170],[770,130],[770,70]],
+  [[80,600],[80,540],[80,490],[80,440],[80,390],[80,340],[80,290],[80,220],[80,150],[80,100],[80,70]],
+  [[980,600],[980,540],[980,490],[980,440],[980,390],[980,340],[980,290],[980,220],[980,170],[980,130],[980,70]],
+  [[325,70],[445,70],[660,70],[770,70],[872,70],[980,70]],
+  [[325,175],[445,175],[660,175],[770,175],[980,175]],
+  [[325,290],[445,290],[660,290],[770,290],[887,290],[980,290]],
+  [[325,410],[660,410],[770,410],[887,410],[980,410]],
+  [[325,510],[570,510],[770,510],[980,510]],
+  [[140,220],[325,290]],
+  [[140,175],[325,175]],
+  [[485,340],[570,510]],
+  [[660,340],[770,340]],
+  [[145,410],[325,410]],
+  [[872,70],[940,70]],
+  [[980,220],[980,250]],
+];
+
+const lakeArea={cx:555,cy:495,rx:85,ry:35};
+
+function drawMap(){
+  ctx.fillStyle='#b8d4a8';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#d4c9a0';ctx.lineWidth=26;ctx.lineCap='round';ctx.lineJoin='round';
+  roadPaths.forEach(path=>{if(path.length<2)return;ctx.beginPath();ctx.moveTo(path[0][0],path[0][1]);for(let i=1;i<path.length;i++)ctx.lineTo(path[i][0],path[i][1]);ctx.stroke();});
+  ctx.fillStyle='#7bb3c8';ctx.beginPath();ctx.ellipse(lakeArea.cx,lakeArea.cy,lakeArea.rx,lakeArea.ry,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#6ba3b8';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#2d5a6b';ctx.font='bold 13px "Microsoft YaHei",sans-serif';ctx.textAlign='center';
+  ctx.fillText('🌙 月雅湖',lakeArea.cx,lakeArea.cy+4);
+  const trees=[[200,90],[380,100],[640,80],[820,120],[50,340],[210,420],[620,350],[800,430]];
+  ctx.font='18px serif';trees.forEach(t=>{ctx.fillText('🌲',t[0],t[1])});
+}
+
+const particles=[];
+function createParticle(){
+  const angle=-Math.PI/2+(Math.random()-0.5)*0.6;
+  const speed=2+Math.random()*3+G.fountain*0.08;
+  particles.push({x:lakeArea.cx+(Math.random()-0.5)*lakeArea.rx*0.8,y:lakeArea.cy-10,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,size:2+Math.random()*3+G.fountain*0.05});
+}
+function updateParticles(){
+  fCtx.clearRect(0,0,W,H);
+  if(G.fountain<=0)return;
+  const count=Math.floor(G.fountain/15)+1;
+  for(let i=0;i<count;i++)createParticle();
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.15;p.life-=0.015;
+    if(p.life<=0||p.y>lakeArea.cy+10){particles.splice(i,1);continue;}
+    fCtx.beginPath();fCtx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    fCtx.fillStyle='rgba(123,179,200,'+p.life+')';fCtx.fill();
+  }
+}
+
+class PathFinder{
+  constructor(){
+    this.gridSize=5;this.cols=Math.ceil(W/this.gridSize);this.rows=Math.ceil(H/this.gridSize);
+    this.walkable=null;this.buildings=[];
+  }
+  init(){
+    this.walkable=new Uint8Array(this.cols*this.rows);
+    const imageData=ctx.getImageData(0,0,W,H);
+    const roadC=[212,201,160],lakeC=[123,179,200];
+    for(let gy=0;gy<this.rows;gy++){
+      for(let gx=0;gx<this.cols;gx++){
+        const px=gx*this.gridSize+2,py=gy*this.gridSize+2;
+        const idx=(Math.floor(py)*W+Math.floor(px))*4;
+        const r=imageData.data[idx],g=imageData.data[idx+1],b=imageData.data[idx+2];
+        const isRoad=Math.abs(r-roadC[0])<35&&Math.abs(g-roadC[1])<35&&Math.abs(b-roadC[2])<45;
+        const isLake=Math.abs(r-lakeC[0])<40&&Math.abs(g-lakeC[1])<35&&Math.abs(b-lakeC[2])<30;
+        this.walkable[gy*this.cols+gx]=isRoad&&!isLake?1:0;
+      }
+    }
+    this.buildings=[];
+    document.querySelectorAll('.bld,.gate,.sport,.sportR,.plaza').forEach(el=>{
+      const s=getComputedStyle(el);
+      const left=parseInt(s.left)||0,top=parseInt(s.top)||0;
+      const width=parseInt(s.width)||el.offsetWidth,height=parseInt(s.height)||el.offsetHeight;
+      this.buildings.push({x:left-10,y:top-10,w:width+20,h:height+20});
+    });
+  }
+  canWalk(px,py){
+    if(px<15||px>W-15||py<15||py>H-15)return false;
+    const gx=Math.floor(px/this.gridSize),gy=Math.floor(py/this.gridSize);
+    if(gx<0||gx>=this.cols||gy<0||gy>=this.rows)return false;
+    if(this.walkable[gy*this.cols+gx]!==1)return false;
+    for(const b of this.buildings){if(px>b.x&&px<b.x+b.w&&py>b.y&&py<b.y+b.h)return false;}
+    return true;
+  }
+  heuristic(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y);}
+  find(sx,sy,ex,ey){
+    const sxg=Math.floor(sx/this.gridSize),syg=Math.floor(sy/this.gridSize);
+    const exg=Math.floor(ex/this.gridSize),eyg=Math.floor(ey/this.gridSize);
+    if(exg<0||exg>=this.cols||eyg<0||eyg>=this.rows)return[];
+    const start={x:sxg,y:syg},end={x:exg,y:eyg};
+    const open=[start],closed=new Set();
+    const cameFrom=new Map(),gScore=new Map(),fScore=new Map();
+    gScore.set(sxg+","+syg,0);fScore.set(sxg+","+syg,this.heuristic(start,end));
+    while(open.length>0){
+      let current=open[0],ci=0;
+      for(let i=1;i<open.length;i++){const fi=fScore.get(open[i].x+","+open[i].y)||999999;const fc=fScore.get(current.x+","+current.y)||999999;if(fi<fc){current=open[i];ci=i;}}
+      if(current.x===end.x&&current.y===end.y)return this.reconstruct(cameFrom,current);
+      open.splice(ci,1);closed.add(current.x+","+current.y);
+      const neighbors=[{x:current.x+1,y:current.y},{x:current.x-1,y:current.y},{x:current.x,y:current.y+1},{x:current.x,y:current.y-1},{x:current.x+1,y:current.y+1},{x:current.x-1,y:current.y-1},{x:current.x+1,y:current.y-1},{x:current.x-1,y:current.y+1}];
+      for(const n of neighbors){
+        const nk=n.x+","+n.y;
+        if(n.x<0||n.x>=this.cols||n.y<0||n.y>=this.rows)continue;
+        if(this.walkable[n.y*this.cols+n.x]!==1)continue;
+        if(closed.has(nk))continue;
+        const moveCost=(n.x!==current.x&&n.y!==current.y)?1.414:1;
+        const tentative=(gScore.get(current.x+","+current.y)||0)+moveCost;
+        const existing=gScore.get(nk)||999999;
+        if(tentative<existing){cameFrom.set(nk,current);gScore.set(nk,tentative);fScore.set(nk,tentative+this.heuristic(n,end));if(!open.some(o=>o.x===n.x&&o.y===n.y))open.push(n);}
+      }
+    }
+    return[];
+  }
+  reconstruct(cameFrom,current){
+    const path=[];
+    while(current){path.unshift({x:current.x*this.gridSize+2,y:current.y*this.gridSize+2});current=cameFrom.get(current.x+","+current.y);}
+    return path;
+  }
+}
+const pathfinder=new PathFinder();
+
+// 【修复】解决字符串硬换行导致的语法错误
+const BD={
+lib:{t:'📚 图书馆',d:'杭电图书馆到啦！这里是学霸聚集地、期末复活点、学习氛围天花板！藏书超全、座位抢手，安静到连呼吸都变轻～<br>自习位置需要预约，新生开学会专门教流程。切记期末周要早点预约哦！<br><br>📖 馆内有电子阅览室、自习区、manymany books<br>🌙 这个扁扁但是高大的图书馆是无数杭电人的回忆呀！',coords:[410,35,550,100]},
+t1:{t:'1教 信仁楼',d:'你来到了 1 教 信仁楼，这里藏着不少计算机、通信、网络空间安全学院的辅导员办公室。温馨提醒：如果被特意叫来这里，不是天大的好消息，就是有点吓人的消息，新生们做好心理准备哦桀桀桀。<br><br>信仁——以仁为信，教书育人',coords:[590,375,700,440]},
+t2:{t:'2教 信义楼',d:'杭电2教，藏着一家咖啡图书室！<br>☕ <strong> 自动化学院、电子信息学院、机械工程学院辅导员办公室</strong>也在这里！<br>如果你想请假或者谈心，就来2教找导员吧～<br><br>信义——以义为信，诚信为本',sp:'cafe',coords:[270,375,380,440]},
+t3:{t:'3教 信礼楼',d:'这里是3教，位于校园东侧区域，是外国语学院办公驻扎地。<br>这里有先进的英语语音教学设备，英语视听说课大多在这里上，是大一进来为数不多不在6、7教的课，所以记得早点熟悉3教路线（或者多看我这个寻宝游戏地图哈哈哈），学长就在第一次上英语听说课前5分钟成功迷路跑到4教去了。<br><br>信礼——以礼为信，谦谦君子',coords:[590,260,700,325]},
+t4:{t:'4教 信智楼',d:'你来到了四教，这里是杭电的<strong>机房重地</strong>！<br>C语言程序设计、数据结构、算法实验...……那些debug的努力与奇迹都发生在这里。<br><br>🌸 楼前<strong>大花坛</strong>会有外校来比赛的人打卡哈哈，花会根据季节换，上个秋天一片紫色花海还是很气派的',sp:'t4',coords:[270,260,380,325]},
+t6:{t:'6教 信诚楼',d:'6教紧邻图书馆&北二门，离宿舍区近，位置超好。是理学院、材料与环境工程学院办公驻扎地，所以大一超多基础课都在这，是萌新最常出没的教学楼之一。<br>But！！！6教有<strong>南楼、北楼、中楼</strong>三个部分<br>所以上课千万别找错楼啦，走错一层可能就要狂奔赶课咯<br><br>信诚——以诚为信，诚实守信',coords:[270,145,380,210]},
+t7:{t:'7教 信博楼',d:'7教也离宿舍区超近！7教分北楼南楼，讲堂在南楼哦~<br><br>很多人的第一次杭电深入体验就从这里开始 ——三一面试场地。<br>可以说，不少人就是在这里，正式和杭电相遇的。<br><br>信博——以博为信，博学多才',coords:[590,145,700,210]},
+t8:{t:'8教 信远楼',d:'你来到了8教信远楼，来到了校园最北侧。<br><br>从北一门进，8教是最近的教学楼。好像是做实验的，具体用途学长也在探索中<br><br>信远——志存高远，心怀远方',coords:[270,35,380,95]},
+t9:{t:'9教 力行楼',d:'9教力行楼，位于校园东侧。是法学院、马克思主义学院、管理学院、经济学院、会计学院办公驻扎地！<br>这一片也很美周围有很多大树，绿化很好<br>力行——身体力行，知行合一。<br><br>很多大树绿化很好，这一片也很美',coords:[840,275,935,330]},
+t10:{t:'10教 笃学楼',d:'你来到了10教 笃学楼，它位于校园东侧。是卓越学院、人文艺术与数字媒体学院、国际教育学院办公驻扎地<br><br>笃学——专心致志，好学不倦。',coords:[720,275,820,330]},
+t11:{t:'11教 求新楼',d:'你来到了11教 求新楼。跟9号楼间有小河，紧邻东门<br><br>求新——追求创新，勇于探索。',coords:[840,185,935,240]},
+t12:{t:'12教 守正楼',d:'欢迎来到12教守正楼，<br>它低层的很多教室窗外有树，绿茵茵的很有电影氛围~<br>它跟10教中间还有小河（小码头有几块木板松松晚上走上去会有木头响声，很有氛围，但是注意安全哦）<br><br>守正——坚守正道，不忘初心。',coords:[720,185,820,240]},
+admin:{t:'🏛 行政楼',d:'杭电行政办公中心，处理各种学籍、教务、行政事务。<br>办事记得带齐材料，避开高峰期哦～<br>如果你进了学生社团的办公室部门，报销就到这里跑！财政大厅有很多柜台，老气派了',coords:[270,475,390,540]},
+gate:{t:'🏛 南大门',d:'杭州电子科技大学的<strong>主入口</strong>，宏伟气派！<br>你从这里开始了杭电寻宝之旅。<br>此刻正值杭电70年校庆！<br>这个学校已经走过70个春夏秋冬了！！！',coords:[420,585,550,625]},
+gateN1:{t:'北一门',d:'杭电下沙校区北侧主校门。',coords:[625,8,700,32]},
+gateN2:{t:'北二门',d:'杭电下沙校区西北侧校门，靠近体育馆。',coords:[190,8,265,32]},
+gateE:{t:'东门',d:'杭电下沙校区东侧校门，靠近东操场。',coords:[990,200,1020,290]},
+gateSE:{t:'东南门',d:'杭电下沙校区东南侧校门。',coords:[940,585,1020,620]},
+hospital:{t:'🏥 校医院（综合楼）',d:'杭电校医院，为师生提供基本医疗服务。<br><br>EMS收发室、师生驿站都在这里。',coords:[590,25,675,70]},
+plazaWD:{t:'🏛 问鼎广场',d:'杭电 70 载深耕信息报国、问鼎科创高峰的风华，都藏在问鼎广场的期许里：<br>不问顶峰有多高，只问你敢不敢为学业争先、为热爱深耕、为梦想全力以赴 <br>—— 这，就是杭电人说的 “问鼎”。<br>2026 级的新同学，欢迎来到杭电，<br>愿你在这里以青春为名，赴 70 年薪火之约，写下属于你的问鼎故事',coords:[415,260,535,325]},
+plaza54:{t:'🚩 五四广场',d:'五四广场位于学生活动中心和7教之间。<br>升旗仪式就在这里举行<br>是纪念五四运动，弘扬爱国精神、学生集会、演讲、活动的重要场所。',coords:[720,110,820,165]},
+gym:{t:'🏸 体育馆',d:'杭电体育馆，位于校园西北角。因为它酷似飞碟，也被称为 “飞碟馆”<br> 它还承办过亚运会击剑项目，也会是新生开学典礼的场所！<br>内有羽毛球场地、乒乓球台等,西侧一个小门进去是击剑课和体育保健课教室<br>它是体育课和课余锻炼、大型篮球比赛的主要场所。',coords:[15,20,140,135]},
+field:{t:'⚽ 足球场',d:'傍晚最治愈的地方。<br>踢球、看晚霞、吹风<br>是大学里最自由的角落之一。<br>军训会在这里打CS比赛哦',coords:[15,150,80,260]},
+gymField:{t:'🏟 风雨操场',d:'你来到了风雨操场，这是一个有顶棚的运动场地。<br><br>下雨天也能上体育课。',coords:[85,175,140,255]},
+basketW:{t:'🏀 西篮球场',d:'杭电西篮球场，风雨操场旁边。<br><br>这里是篮球爱好者的天堂！傍晚总是“人从众𠈌”全是人！',coords:[15,280,145,380]},
+tennis:{t:'🎾 网球场',d:'你来到了杭电网球场，它位于西篮球场旁边，我们学校有超级厉害的网球老师哦',coords:[15,395,75,450]},
+volley:{t:'🏐 排球场',d:'杭电排球场，位于网球场旁边。',coords:[80,395,140,450]},
+fieldE:{t:'🏃 东操场',d:'杭电东操场，位于校园最东侧，面积很大。<br><br>阳光长跑专属据点，老杭电人都懂的菱形大法跑嘻嘻',coords:[940,25,1020,195]},
+basketE:{t:'🏀 东篮球场',d:'杭电东篮球场，位于学生活动中心旁边。有大型活动比如三一时会作为家长停车场',coords:[840,40,905,105]},
+studentCenter:{t:'🎭 学生活动中心',d:'杭电的<strong>神秘塔楼</strong>！学生活动中心有几层？三层吗，不不不，其实有四楼哦~~~<br><br>🎵 传说四楼夜晚时常飘出神秘的歌声...……<br>揭晓秘密！学生活动中心其实真的有四楼！是个小塔楼哈哈，有人会大晚上在这里唱歌，作者我被吓到过一次，从此发现有四楼<br><br>📅 这里解锁了<strong>2026校历</strong>！',sp:'calendar',coords:[720,30,820,90]},
+lake:{t:'🌙 月雅湖',d:'杭电的<strong>月雅湖</strong>，位于南大门东北侧。<br><br>湖水清澈，是校园情侣的约会圣地。<br>湖边还有动感单车，踩得越快喷泉越高！<br><br>🚴 靠近湖边试试动感单车吧～',coords:[470,460,640,530]},
+sciMuseum:{t:'🔬 科技馆',d:'你来到了杭电科技馆，展示学校科研成果。<br><br>经常有科普展览和学术报告。',coords:[720,480,825,545]},
+intlCenter:{t:'🌍 国际交流中心',d:'这里是杭电国际交流中心，接待外宾和举办国际会议。<br><br>经常有海外学者来访讲座。',coords:[940,460,1020,560]},
+garden:{t:'🌿 休读园',d:'警告 警告 禁止靠近！这里现在在造新的实验大楼哦，这算不算杭电70周年超棒的生日礼物！！！',coords:[15,470,85,520]},
+};
+
+const GMS=[
+{id:'g1',x:485,y:130,i:'📚'},{id:'g2',x:770,y:70,i:'🎓'},{id:'g3',x:325,y:220,i:'💻'},
+{id:'g4',x:325,y:70,i:'🏫'},{id:'g5',x:325,y:340,i:'📝'},{id:'g6',x:770,y:540,i:'🔬'},
+{id:'g7',x:360,y:450,i:'☕'},{id:'g8',x:485,y:220,i:'🌸'},{id:'g9',x:770,y:145,i:'⭐'},
+{id:'g10',x:80,y:170,i:'🌿'},{id:'g11',x:980,y:220,i:'🏃'},{id:'g12',x:485,y:555,i:'🎉'}
+];
+
+const SR={
+'图书馆':'lib','1教':'t1','2教':'t2','3教':'t3','4教':'t4','6教':'t6','7教':'t7',
+'8教':'t8','9教':'t9','10教':'t10','11教':'t11','12教':'t12',
+'行政楼':'admin','月雅湖':'lake','湖':'lake','南大门':'gate',
+'北二门':'gateN2','北一门':'gateN1','东门':'gateE','东南门':'gateSE',
+'问鼎广场':'plazaWD','五四广场':'plaza54','校医院':'hospital',
+'足球场':'field','西篮球场':'basketW','风雨操场':'gymField','体育馆':'gym','东操场':'fieldE',
+'学生活动中心':'studentCenter','科技馆':'sciMuseum','国际交流中心':'intlCenter',
+'网球场':'tennis','排球场':'volley','东篮球场':'basketE','休读园':'garden'
+};
+
+const keys={};
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+  keys[k]=true;
+  if(G.auto&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){G.auto=false;G.path=[];}
+  if(k===' '&&G.nearLake){e.preventDefault();pb();}
+});
+document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+
+function handleKeyboard(){
+  if(G.auto)return;
+  let dx=0,dy=0;
+  if(keys['arrowup']||keys['w'])dy-=1;
+  if(keys['arrowdown']||keys['s'])dy+=1;
+  if(keys['arrowleft']||keys['a'])dx-=1;
+  if(keys['arrowright']||keys['d'])dx+=1;
+  if(!dx&&!dy)return;
+  if(dx&&dy){dx*=0.707;dy*=0.707;}
+  let spd=G.sped?4:G.speed;
+  const nx=G.px+dx*spd,ny=G.py+dy*spd;
+  if(pathfinder.canWalk(nx,ny)){
+    G.px=nx;G.py=ny;G.steps++;
+    document.getElementById('sc').textContent=G.steps;
+    document.getElementById('sdis').textContent=G.steps;
+    if(G.steps%15===0)addFootprint(G.px,G.py);
+  }
+}
+function updatePlayer(){pl.style.left=(G.px-12)+'px';pl.style.top=(G.py-17)+'px';}
+function addFootprint(x,y){
+  const el=document.createElement('div');el.className='ft';
+  el.style.left=(x-4)+'px';el.style.top=(y-6)+'px';
+  document.getElementById('mp').appendChild(el);
+  setTimeout(()=>el.remove(),2500);
+}
+function goToPoint(tx,ty){
+  let bestX=tx,bestY=ty,bestDist=999999;
+  for(let dy=-70;dy<=70;dy+=5)for(let dx=-70;dx<=70;dx+=5){
+    const px=tx+dx,py=ty+dy;
+    if(pathfinder.canWalk(px,py)){const d=Math.sqrt((px-tx)**2+(py-ty)**2);if(d<bestDist){bestDist=d;bestX=px;bestY=py;}}
+  }
+  G.path=pathfinder.find(G.px,G.py,bestX,bestY);
+  if(G.path.length>0){G.pi=0;G.auto=true;addFootprint(G.px,G.py);}
+  else{ts('无法到达，请点击道路！');}
+}
+function updateAutoMove(){
+  if(!G.auto||!G.path.length)return;
+  const target=G.path[G.pi];
+  const dx=target.x-G.px,dy=target.y-G.py;
+  const dist=Math.sqrt(dx*dx+dy*dy);
+  let spd=G.sped?4:G.speed;
+  if(dist<spd){G.px=target.x;G.py=target.y;G.pi++;if(G.pi>=G.path.length){G.auto=false;G.path=[];addFootprint(G.px,G.py);}}
+  else{G.px+=(dx/dist)*spd;G.py+=(dy/dist)*spd;G.steps++;document.getElementById('sc').textContent=G.steps;document.getElementById('sdis').textContent=G.steps;if(G.steps%10===0)addFootprint(G.px,G.py);}
+}
+document.getElementById('mp').addEventListener('click',e=>{
+  const rect=document.getElementById('mp').getBoundingClientRect();
+  const tx=e.clientX-rect.left,ty=e.clientY-rect.top;
+  let clickedBuilding=false;
+  for(const[id,data]of Object.entries(BD)){
+    if(data.coords){
+      const[x1,y1,x2,y2]=data.coords;
+      if(tx>=x1&&tx<=x2&&ty>=y1&&ty<=y2){
+        clickedBuilding=true;const cx=(x1+x2)/2,cy=(y1+y2)/2;
+        const dist=Math.sqrt((G.px-cx)**2+(G.py-cy)**2);
+        if(dist<60){showBuildingInfo(id);}else{goToPoint(cx,cy+45);ts('正在前往 '+data.t.replace(/<[^>]*>/g,'')+'...');}
+        break;
+      }
+    }
+  }
+  if(!clickedBuilding)goToPoint(tx,ty);
+});
+function showBuildingInfo(id){
+  const b=BD[id];if(!b)return;
+  if(G.nearBuilding===id)return;
+  G.nearBuilding=id;
+  if(!G.visited.has(id)){G.visited.add(id);G.unlockedBuildings.add(b.t.replace(/<[^>]*>/g,''));}
+  document.getElementById('bt').innerHTML=b.t;
+  document.getElementById('bc').innerHTML='<p>'+b.d+'</p>';
+  if(b.sp==='cafe'){G.unlockedEggs.add('☕ 瑞幸咖啡');G.ach.cafe=true;om('bm');setTimeout(()=>{om('cm');ui();},400);}
+  else if(b.sp==='t4'){G.unlockedEggs.add('🏢 四教彩蛋');G.ach.t4=true;om('bm');setTimeout(()=>{om('t4m');ui();},400);}
+  else if(b.sp==='calendar'){G.unlockedEggs.add('📅 2026校历');G.ach.cal=true;om('bm');setTimeout(()=>{om('cl');ui();},400);}
+  else{om('bm');}
+  if(G.visited.size>=5)G.ach.explore5=true;
+  ui();
+}
+function sb(id,el){showBuildingInfo(id);}
+
+function checkProximity(){
+  let nearBuilding=null,minDist=999999;
+  for(const[id,data]of Object.entries(BD)){
+    if(data.coords){
+      const[x1,y1,x2,y2]=data.coords;
+      const cx=(x1+x2)/2,cy=(y1+y2)/2;
+      const dist=Math.sqrt((G.px-cx)**2+(G.py-cy)**2);
+      if(dist<50&&dist<minDist){minDist=dist;nearBuilding=id;}
+    }
+  }
+  if(nearBuilding&&G.nearBuilding!==nearBuilding){G.nearBuilding=nearBuilding;if(!G.visited.has(nearBuilding))showBuildingInfo(nearBuilding);}
+  if(!nearBuilding)G.nearBuilding=null;
+
+  const lakeDist=Math.sqrt((G.px-lakeArea.cx)**2+(G.py-lakeArea.cy)**2);
+  if(lakeDist<lakeArea.rx+8 && lakeDist>lakeArea.rx-2){
+    if(!G.nearLake&&!G.lakeCooldown){
+      G.nearLake=true;document.getElementById('fp').classList.add('a');
+      G.ach.lake=true;G.unlockedEggs.add('🚴 月雅湖动感单车');
+      ui();ts('🚴 发现动感单车！点击或按空格骑行');
+    }
+  }else{if(G.nearLake&&lakeDist>lakeArea.rx+25){G.nearLake=false;document.getElementById('fp').classList.remove('a');}}
+
+  const shopDist=Math.sqrt((G.px-80)**2+(G.py-265)**2);
+  if(shopDist<35&&!G.nearShop){
+    G.nearShop=true;document.getElementById('sp').classList.add('a');
+    if(!G.ach.shop){G.ach.shop=true;G.unlockedEggs.add('🥤 风雨操场小卖部');ts('🥤 发现小卖部！');ui();}
+  }else if(shopDist>55&&G.nearShop){
+    G.nearShop=false;document.getElementById('sp').classList.remove('a');closesShop();
+  }
+
+  let nearestName='道路上',nearestDist=90;
+  for(const[id,data]of Object.entries(BD)){
+    if(data.coords){
+      const[x1,y1,x2,y2]=data.coords;
+      const cx=(x1+x2)/2,cy=(y1+y2)/2;
+      const d=Math.sqrt((G.px-cx)**2+(G.py-cy)**2);
+      if(d<nearestDist){nearestDist=d;nearestName=data.t.replace(/<[^>]*>/g,'');}
+    }
+  }
+  document.getElementById('spos').textContent=nearestName;
+}
+
+function initGems(){
+  document.querySelectorAll('.gm').forEach(e=>e.remove());
+  GMS.forEach(g=>{
+    if(G.gems.has(g.id))return;
+    const e=document.createElement('div');
+    e.className='gm';e.id='g-'+g.id;
+    e.style.left=(g.x-10)+'px';e.style.top=(g.y-10)+'px';
+    e.innerHTML=g.i;
+    document.getElementById('mp').appendChild(e);
+  });
+}
+function checkGems(){
+  GMS.forEach(g=>{
+    if(G.gems.has(g.id))return;
+    const dist=Math.sqrt((G.px-g.x)**2+(G.py-g.y)**2);
+    if(dist<28){
+      G.gems.add(g.id);
+      document.getElementById('gc').textContent=G.gems.size;
+      ts('获得碎片 '+g.i+' ('+G.gems.size+'/12)');
+      const el=document.getElementById('g-'+g.id);
+      if(el)el.remove();
+      if(G.gems.size>=6){G.ach.gem6=true;}
+      if(G.gems.size>=12){G.ach.allGem=true;ts('🎉 恭喜收集全部12个碎片！');fireworks();}
+      ui();
+    }
+  });
+}
+
+function pb(){
+  G.fountain=Math.min(G.fountain+12,100);
+  const b=document.getElementById('fb');b.style.transform='scale(0.8)';
+  setTimeout(()=>b.style.transform='scale(1)',80);
+  document.querySelector('#ff div').style.width=G.fountain+'%';
+  if(G.fountain>90)ts('🌊 喷泉冲得好高！能量爆发！');
+}
+function cb(){document.getElementById('fp').classList.remove('a');G.nearLake=false;G.lakeCooldown=true;setTimeout(()=>G.lakeCooldown=false,3000);}
+function buyCola(){
+  if(G.shopBought){document.getElementById('smsg').textContent='你已经喝过冰可乐了，等会儿再来吧！';return;}
+  G.shopBought=true;G.sped=true;
+  document.getElementById('smsg').textContent='🥤 咕嘟咕嘟...移动速度提升了！（5秒）';
+  document.getElementById('smsg').style.color='#c45c3e';
+  pl.classList.add('sped');ts('🥤 冰可乐下肚！移速翻倍！');
+  setTimeout(()=>{G.sped=false;G.shopBought=false;pl.classList.remove('sped');document.getElementById('smsg').textContent='';ts('⏱ 冰可乐效果结束了');},5000);
+}
+function closesShop(){document.getElementById('sp').classList.remove('a');document.getElementById('smsg').textContent='';}
+
+function om(id){document.getElementById(id).classList.add('a');const voMap={bm:'v1',cm:'v2',cl:'v3',t4m:'v4',tm:'v5',am:'v6',um:'v7',ue:'v7'};if(voMap[id])document.getElementById(voMap[id]).classList.add('a');}
+function cm(id){document.getElementById(id).classList.remove('a');const voMap={bm:'v1',cm:'v2',cl:'v3',t4m:'v4',tm:'v5',am:'v6',um:'v7',ue:'v7'};if(voMap[id])document.getElementById(voMap[id]).classList.remove('a');}
+function ts(t,d=2200){document.getElementById('tx').textContent=t;document.getElementById('ts').classList.add('a');setTimeout(()=>document.getElementById('ts').classList.remove('a'),d);}
+
+function hs(){
+  const q=document.getElementById('si').value.trim().toLowerCase();
+  if(!q)return;
+  let tid=SR[q];if(!tid){for(const k of Object.keys(SR)){if(k.includes(q)||q.includes(k)){tid=SR[k];break;}}}
+  if(tid){
+    const data=BD[tid];
+    if(data&&data.coords){const[x1,y1,x2,y2]=data.coords;const cx=(x1+x2)/2,cy=(y1+y2)/2;goToPoint(cx,cy+45);ts('🧭 正在前往 '+data.t.replace(/<[^>]*>/g,'')+'...');}
+    else if(tid==='lake'){goToPoint(lakeArea.cx,lakeArea.cy+50);ts('🌙 正在前往月雅湖...');}
+  }else{ts('❓ 试试"图书馆""月雅湖""1教""足球场"等');}
+  document.getElementById('si').value='';
+}
+document.getElementById('si').addEventListener('keypress',e=>{if(e.key==='Enter')hs();});
+
+let prevAch={firstStep:false,explore5:false,lake:false,cafe:false,cal:false,t4:false,shop:false,gem6:false,allGem:false,marathon:false,photo:false};
+function ui(){
+  document.getElementById('ubc').textContent=G.unlockedBuildings.size;
+  document.getElementById('uec').textContent=G.unlockedEggs.size;
+  const al=document.getElementById('al');
+  const achievements=[
+    {t:'👣 新生报到',k:'firstStep',g:G.ach.firstStep},{t:'🔍 探索者',k:'explore5',d:'解锁5个建筑',g:G.ach.explore5},{t:'🚴 漫步月雅湖',k:'lake',d:'动感单车',g:G.ach.lake},
+    {t:'☕ 咖啡探店',k:'cafe',d:'发现瑞幸咖啡',g:G.ach.cafe},{t:'📅 校历达人',k:'cal',d:'查看2026校历',g:G.ach.cal},{t:'🏢 机房常客',k:'t4',d:'参观四教',g:G.ach.t4},
+    {t:'🥤 小卖部探秘',k:'shop',d:'风雨操场小卖部',g:G.ach.shop},{t:'💎 收藏家',k:'gem6',d:'6个碎片',g:G.ach.gem6},{t:'💎 全收集者',k:'allGem',d:'12个碎片',g:G.ach.allGem},
+    {t:'🏃 马拉松',k:'marathon',d:'走2000步',g:G.steps>=2000},{t:'📸 摄影师',k:'photo',d:'P键拍照',g:G.ach.photo}
+  ];
+  achievements.forEach(a=>{
+    if(G.ach[a.k]&&!prevAch[a.k]){
+      prevAch[a.k]=true;
+      ts('🎉 成就解锁：'+a.t+(a.d?' ('+a.d+')':''),3000);
+      miniFireworks();
+    }
+  });
+  al.innerHTML=achievements.map(x=>'<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e8f0e0"><span>'+x.t+(x.d?' <span style="font-size:11px;color:#8a7a6a">'+x.d+'</span>':'')+'</span><span>'+(x.g?'✅':'🔒')+'</span></div>').join('');
+  const tl=document.getElementById('tl');
+  const tasks=[
+    {n:'收集12个碎片',c:G.gems.size,g:12},{n:'探索5个不同建筑',c:G.visited.size,g:5},
+    {n:'在月雅湖骑动感单车',c:G.ach.lake?1:0,g:1},{n:'发现瑞幸咖啡',c:G.ach.cafe?1:0,g:1},
+    {n:'查看2026校历',c:G.ach.cal?1:0,g:1},{n:'参观四教（信智楼）',c:G.ach.t4?1:0,g:1},
+    {n:'发现小卖部',c:G.ach.shop?1:0,g:1},{n:'走2000步',c:Math.min(G.steps,2000),g:2000}
+  ];
+  tl.innerHTML=tasks.map(t=>'<div style="padding:6px 0;border-bottom:1px solid #e8f0e0">'+(t.c>=t.g?'✅':'⬜')+' '+t.n+' <span style="color:#7a8a6a;font-size:12px">('+t.c+'/'+t.g+')</span></div>').join('');
+  const ubl=document.getElementById('ubl');
+  const blist=Array.from(G.unlockedBuildings);
+  if(blist.length===0)ubl.innerHTML='<div style="color:#8a7a6a;font-size:13px">还没有解锁任何建筑，去探索吧！</div>';
+  else ubl.innerHTML=blist.map(b=>'<div class="li"><span>'+b+'</span><span style="color:#5a7a52;font-weight:700">✅</span></div>').join('');
+  const uel=document.getElementById('uel');
+  const elist=Array.from(G.unlockedEggs);
+  if(elist.length===0)uel.innerHTML='<div style="color:#8a7a6a;font-size:13px">还没有解锁任何彩蛋，靠近特殊地点试试吧！</div>';
+  else uel.innerHTML=elist.map(e=>'<div class="li"><span>'+e+'</span><span style="color:#5a7a52;font-weight:700">🎁</span></div>').join('');
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()==='p'){G.ach.photo=true;ts('📸 咔嚓！已保存打卡照片');ui();}
+});
+
+function fireworks(){
+  const colors=['#DFD75A','#CFF1D8','#86A373','#E8927C','#F7C967','#A8DADC'];
+  for(let i=0;i<6;i++){
+    setTimeout(()=>{
+      const x=Math.random()*window.innerWidth,y=Math.random()*window.innerHeight*0.4+60;
+      const c=document.createElement('div');c.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;pointer-events:none;z-index:2500';document.body.appendChild(c);
+      for(let j=0;j<16;j++){const p=document.createElement('div');const color=colors[Math.floor(Math.random()*colors.length)];p.style.cssText='position:absolute;width:5px;height:5px;border-radius:50%;background:'+color+';animation:fwf 1.2s ease-out forwards';const ang=(Math.PI*2/16)*j,dist=50+Math.random()*60;p.style.setProperty('--tx',Math.cos(ang)*dist+'px');p.style.setProperty('--ty',Math.sin(ang)*dist+'px');c.appendChild(p);}
+      setTimeout(()=>c.remove(),1200);
+    },i*200);
+  }
+}
+function miniFireworks(){
+  const colors=['#DFD75A','#CFF1D8','#86A373','#E8927C','#F7C967','#A8DADC','#FFB6C1','#87CEEB'];
+  const mpRect=document.getElementById('mp').getBoundingClientRect();
+  const cx=mpRect.left+mpRect.width/2,cy=mpRect.top+mpRect.height/2;
+  for(let burst=0;burst<3;burst++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.style.cssText='position:fixed;left:'+(cx-30+burst*30)+'px;top:'+(cy-20)+'px;pointer-events:none;z-index:2500';
+      document.body.appendChild(c);
+      for(let j=0;j<12;j++){
+        const p=document.createElement('div');
+        const color=colors[Math.floor(Math.random()*colors.length)];
+        const size=3+Math.random()*4;
+        p.style.cssText='position:absolute;width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+color+';animation:fwf 1.5s ease-out forwards';
+        const ang=(Math.PI*2/12)*j,dist=30+Math.random()*50;
+        p.style.setProperty('--tx',Math.cos(ang)*dist+'px');
+        p.style.setProperty('--ty',Math.sin(ang)*dist+'px');
+        c.appendChild(p);
+      }
+      setTimeout(()=>c.remove(),1500);
+    },burst*150);
+  }
+}
+const fwStyle=document.createElement('style');
+fwStyle.textContent='@keyframes fwf{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--tx),var(--ty));opacity:0}}';
+document.head.appendChild(fwStyle);
+
+for(let i=1;i<=7;i++){document.getElementById('v'+i).addEventListener('click',function(){this.classList.remove('a');document.querySelectorAll('.md.a,.ftb.a,.shopb.a').forEach(m=>m.classList.remove('a'));});}
+
+let lastTime=0;
+function gameLoop(timestamp){
+  if(!lastTime)lastTime=timestamp;lastTime=timestamp;
+  handleKeyboard();updateAutoMove();updatePlayer();checkProximity();checkGems();updateParticles();
+  if(G.fountain>0){G.fountain-=0.12;if(G.fountain<0)G.fountain=0;document.querySelector('#ff div').style.width=G.fountain+'%';}
+  if(G.steps===1&&!G.ach.firstStep){G.ach.firstStep=true;ui();}
+  if(G.steps>=2000&&!G.ach.marathon){G.ach.marathon=true;ts('🏃 恭喜达成马拉松成就！行走2000步！');ui();}
+  requestAnimationFrame(gameLoop);
+}
+
+// 确保函数全局可访问
+window.startGame = function(){
+  console.log('游戏开始执行');
+  document.getElementById('ws').classList.add('h');
+  drawMap();
+  pathfinder.init();
+  initGems();
+  ui();
+  requestAnimationFrame(gameLoop);
+  setTimeout(()=>ts('💡 点击道路行走，走到建筑附近触发彩蛋，P键拍照'),3000);
+}
+</script>
+</body>
+</html>
